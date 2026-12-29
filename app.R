@@ -4,7 +4,7 @@ library(DT)
 library(plotly)
 library(dplyr)
 for (module in c("config", "db", "auth", "validation", "parser_nginx", "parser_cloudflare",
-                 "detection_rules", "scoring", "summaries", "audit", "import", "analytics", "comparison", "demo", "workspace", "ui_components")) {
+                 "detection_rules", "scoring", "summaries", "audit", "import", "analytics", "comparison", "demo", "workspace", "ui_components", "page_cache")) {
   source(paste0("R/", module, ".R"))
 }
 options(shiny.sanitize.errors = TRUE, shiny.maxRequestSize = MAX_IMPORT_BYTES, shiny.autoreload = FALSE)
@@ -502,4 +502,6 @@ server <- function(input, output, session) {
   for (id in c("audit_history", "import_history", "import_preview", "upload_control")) outputOptions(output, id, suspendWhenHidden = FALSE)
 }
 
-shinyApp(ui, server)
+app <- shinyApp(ui, server)
+app$httpHandler <- cache_start_page(app$httpHandler)
+app
